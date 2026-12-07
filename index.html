@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#181818">
   <title>Brand design project · Live captions</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -26,12 +26,19 @@
         <div class="tile taylor" data-person="Taylor"><img class="portrait" src="portraits/taylor.jpg" alt=""><span class="initial" aria-hidden="true">T</span><span class="tile-name"><span data-icon="mic"></span> Taylor · Host</span></div>
       </div>
       <section id="interpreter-window" class="interpreter-window" aria-labelledby="interpreter-title" hidden>
+        <div class="resize-edge" data-resize="n" aria-hidden="true"></div>
+        <div class="resize-edge" data-resize="s" aria-hidden="true"></div>
+        <div class="resize-edge" data-resize="e" aria-hidden="true"></div>
+        <div class="resize-edge" data-resize="w" aria-hidden="true"></div>
+        <div class="resize-edge" data-resize="nw" aria-hidden="true"></div>
+        <div class="resize-edge" data-resize="ne" aria-hidden="true"></div>
+        <div class="resize-edge" data-resize="sw" aria-hidden="true"></div>
+        <div class="resize-edge" data-resize="se" role="group" tabindex="0" aria-label="Resize interpreter window with the arrow keys" title="Drag to resize"></div>
         <header id="interpreter-move" tabindex="0" title="Drag or use arrow keys to move the interpreter window">
           <div><strong id="interpreter-title">American Sign Language</strong><span>Jordan · Interpreter</span></div>
           <button class="icon-button" id="close-interpreter" aria-label="Stop watching ASL" title="Stop watching ASL"><span data-icon="close"></span></button>
         </header>
         <div class="interpreter-video"><img class="portrait" src="portraits/jordan.jpg" alt=""></div>
-        <div class="interpreter-size"><label for="interpreter-zoom">Video size</label><input type="range" id="interpreter-zoom" min="165" max="380" value="235"></div>
       </section>
       <footer class="stage-footer">
         <div class="meeting-controls">
@@ -82,11 +89,20 @@
         <label for="font-size">Font size</label>
         <div class="size-row"><span>Small</span><input id="font-size" type="range" min="14" max="26" value="15"><span>Large</span></div>
         <fieldset class="caption-colors"><legend>Caption color</legend><div id="caption-swatches" class="swatches"></div></fieldset>
+        <details class="custom-caption-colors">
+          <summary>Custom colors</summary>
+          <div class="custom-color-inputs">
+            <label>Text <input type="color" id="custom-caption-text" value="#f0f0f0"></label>
+            <label>Background <input type="color" id="custom-caption-background" value="#262626"></label>
+          </div>
+          <button class="button secondary" type="button" id="apply-caption-colors">Apply colors</button>
+          <p class="contrast-status" id="caption-contrast-status" role="status"></p>
+        </details>
         <label for="font-family">Font type</label>
         <select id="font-family"><option value="inherit">System default</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="monospace">Monospace</option></select>
         <label for="caption-position">Position</label>
         <select id="caption-position"><option value="dock">Docked panel</option><option value="bottom">Bottom of meeting window</option><option value="float">Pop out overlay</option></select>
-        <div class="caption-preview"><span>Closed captions look like this.</span></div>
+        <div class="caption-preview"><span>Current caption</span><span class="older-preview">Earlier caption</span></div>
       </section>
       <div class="feed-wrap">
         <div class="feed" id="feed" tabindex="0" aria-label="Caption timeline"></div>

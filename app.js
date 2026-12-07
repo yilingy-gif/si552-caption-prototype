@@ -381,15 +381,85 @@ function setSettings(open) {
 }
 get("settings-button").addEventListener("click", () => setSettings(get("settings").hidden));
 get("close-settings").addEventListener("click", () => setSettings(false));
-get("font-size").addEventListener("input", (event) => document.documentElement.style.setProperty("--caption-size", `${event.target.value}px`));
-get("font-family").addEventListener("change", (event) => document.documentElement.style.setProperty("--caption-font", event.target.value));
+get("font-size").addEventListener("input", (event) => panel.style.setProperty("--caption-size", `${event.target.value}px`));
+get("font-family").addEventListener("change", (event) => panel.style.setProperty("--caption-font", event.target.value));
 const captionColors = [
-  ["White on black", "#fff", "#1b1c20"], ["Black on white", "#101216", "#fff"],
-  ["White on slate", "#fff", "#405467"], ["Ink on cyan", "#0c2633", "#d2f4fc"],
-  ["White on navy", "#fff", "#182f5e"], ["Yellow on black", "#ffe66a", "#161618"],
-  ["White on burgundy", "#fff", "#671b32"], ["Ink on pink", "#351627", "#ffdfed"]
+  ["White on dark gray", "#f0f0f0", "#262626"], ["Black on white", "#101216", "#ffffff"],
+  ["White on slate", "#ffffff", "#405467"], ["Ink on cyan", "#0c2633", "#d2f4fc"],
+  ["White on navy", "#ffffff", "#182f5e"], ["Yellow on black", "#ffe66a", "#161618"],
+  ["White on burgundy", "#ffffff", "#671b32"], ["Ink on pink", "#351627", "#ffdfed"]
 ];
 const swatches = get("caption-swatches");
+const customText = get("custom-caption-text");
+const customBackground = get("custom-caption-background");
+const contrastStatus = get("caption-contrast-status");
+const minimumCaptionContrast = 4.5;
+
+function colorChannels(hex) {
+  return hex.slice(1).match(/.{2}/g).map((channel) => Number.parseInt(channel, 16));
+}
+
+function colorLuminance(hex) {
+  const [red, green, blue] = colorChannels(hex).map((channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function contrastRatio(text, background) {
+  const [first, second] = [colorLuminance(text), colorLuminance(background)];
+  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+}
+
+function mixColors(first, second, amount) {
+  const other = colorChannels(second);
+  return `#${colorChannels(first).map((channel, index) =>
+    Math.round(channel + (other[index] - channel) * amount).toString(16).padStart(2, "0")
+  ).join("")}`;
+}
+
+function captionAgeColors(text, background) {
+  const preferredFade = 0.445;
+  let safe = 0;
+  let limit = preferredFade;
+  if (contrastRatio(mixColors(text, background, limit), background) >= minimumCaptionContrast) safe = limit;
+  else {
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      const blend = (safe + limit) / 2;
+      if (contrastRatio(mixColors(text, background, blend), background) >= minimumCaptionContrast) safe = blend;
+      else limit = blend;
+    }
+  }
+  let previous = text;
+  let previousContrast = contrastRatio(text, background);
+  return [0.47, 0.76, 1].map((factor) => {
+    const color = mixColors(text, background, safe * factor);
+    const ratio = contrastRatio(color, background);
+    if (ratio >= minimumCaptionContrast && ratio <= previousContrast) {
+      previous = color;
+      previousContrast = ratio;
+    }
+    return previous;
+  });
+}
+
+function applyCaptionPalette(text, background, selected = null) {
+  const [recent, older, oldest] = captionAgeColors(text, background);
+  const tint = mixColors(background, text, 0.05);
+  const highlight = contrastRatio(text, tint) >= minimumCaptionContrast ? tint : background;
+  const accent = ["#8abaff", "#1456a1", text].find((color) =>
+    contrastRatio(color, background) >= minimumCaptionContrast && contrastRatio(color, highlight) >= minimumCaptionContrast
+  );
+  const properties = {
+    "--caption-color": text, "--caption-background": background, "--caption-highlight": highlight,
+    "--caption-accent": accent, "--caption-age-2": recent, "--caption-age-3": older, "--caption-age-4": oldest
+  };
+  for (const [name, value] of Object.entries(properties)) panel.style.setProperty(name, value);
+  panel.classList.toggle("light-caption-surface", colorLuminance(background) > colorLuminance(text));
+  $$("button", swatches).forEach((option) => option.setAttribute("aria-pressed", String(option === selected)));
+}
+
 swatches.innerHTML = captionColors.map(([name, color, background], index) =>
   `<button type="button" aria-label="${name}" aria-pressed="${index === 0}" data-color="${index}" style="color:${color};background:${background}">Aa</button>`
 ).join("");
@@ -397,10 +467,20 @@ swatches.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
   const [, color, background] = captionColors[Number(button.dataset.color)];
-  $$("button", swatches).forEach((option) => option.setAttribute("aria-pressed", String(option === button)));
-  document.documentElement.style.setProperty("--chosen-caption-color", color);
-  document.documentElement.style.setProperty("--chosen-caption-background", background);
-  document.documentElement.classList.toggle("caption-custom-color", button.dataset.color !== "0");
+  applyCaptionPalette(color, background, button);
+  customText.value = color;
+  customBackground.value = background;
+  contrastStatus.textContent = "";
+});
+
+get("apply-caption-colors").addEventListener("click", () => {
+  const ratio = contrastRatio(customText.value, customBackground.value);
+  if (ratio < minimumCaptionContrast) {
+    contrastStatus.textContent = "Choose a lighter and darker pair with at least 4.5:1 contrast.";
+    return;
+  }
+  applyCaptionPalette(customText.value, customBackground.value);
+  contrastStatus.textContent = `Colors applied. Text contrast is ${ratio.toFixed(2)}:1.`;
 });
 
 function toggleMedia(button, activeLabel, inactiveLabel, activeIcon, inactiveIcon) {
@@ -662,6 +742,7 @@ function setInterpretationMenu(open) {
 function setInterpreter(watch) {
   get("interpreter-window").hidden = !watch;
   get("watch-asl").setAttribute("aria-pressed", String(watch));
+  if (watch) fitInterpreter();
 }
 
 get("interpretation").addEventListener("click", () => {
@@ -680,15 +761,21 @@ get("close-interpreter").addEventListener("click", () => selectInterpretation(fa
 const interpreter = get("interpreter-window");
 const moveInterpreter = get("interpreter-move");
 const stage = $(".stage");
+const stageFooter = $(".stage-footer", stage);
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
 function placeInterpreter(x, y) {
-  const bounds = stage.getBoundingClientRect();
   const windowBounds = interpreter.getBoundingClientRect();
-  interpreter.style.left = `${clamp(x, 6, bounds.width - windowBounds.width - 6)}px`;
-  interpreter.style.top = `${clamp(y, 6, bounds.height - windowBounds.height - get("end").closest("footer").offsetHeight)}px`;
+  interpreter.style.left = `${clamp(x, 6, stage.clientWidth - windowBounds.width - 6)}px`;
+  interpreter.style.top = `${clamp(y, 6, stageFooter.offsetTop - windowBounds.height - 6)}px`;
   interpreter.style.right = "auto";
   interpreter.style.bottom = "auto";
+}
+
+function fitInterpreter() {
+  if (interpreter.hidden || meeting.hidden) return;
+  interpreter.style.setProperty("--interpreter-max-height", `${stageFooter.offsetTop - 12}px`);
+  if (interpreter.style.left) placeInterpreter(interpreter.offsetLeft, interpreter.offsetTop);
 }
 
 function handleDrag(handle, onMove) {
@@ -735,10 +822,6 @@ moveInterpreter.addEventListener("keydown", (event) => {
   event.preventDefault();
   placeInterpreter(interpreter.offsetLeft + delta[0], interpreter.offsetTop + delta[1]);
 });
-get("interpreter-zoom").addEventListener("input", (event) => {
-  interpreter.style.setProperty("--interpreter-width", `${event.target.value}px`);
-  if (interpreter.style.left) placeInterpreter(interpreter.offsetLeft, interpreter.offsetTop);
-});
 
 const resizeHandle = get("panel-resize");
 function resizePanel(width) {
@@ -762,38 +845,56 @@ resizeHandle.addEventListener("keydown", (event) => {
   resizePanel(sizes[event.key]);
 });
 
-function resizeFloatingPanel(edge, bounds, dx, dy) {
+function resizedBounds(edge, bounds, dx, dy, limits, minWidth, minHeight) {
   let { left, top, right, bottom } = bounds;
-  const minWidth = Math.min(292, innerWidth - 16);
-  const minHeight = Math.min(240, innerHeight - 16);
-  if (edge.includes("w")) left = clamp(left + dx, 8, right - minWidth);
-  if (edge.includes("e")) right = clamp(right + dx, left + minWidth, innerWidth - 8);
-  if (edge.includes("n")) top = clamp(top + dy, 8, bottom - minHeight);
-  if (edge.includes("s")) bottom = clamp(bottom + dy, top + minHeight, innerHeight - 8);
+  if (edge.includes("w")) left = clamp(left + dx, limits.left, right - minWidth);
+  if (edge.includes("e")) right = clamp(right + dx, left + minWidth, limits.right);
+  if (edge.includes("n")) top = clamp(top + dy, limits.top, bottom - minHeight);
+  if (edge.includes("s")) bottom = clamp(bottom + dy, top + minHeight, limits.bottom);
+  return { left, top, width: right - left, height: bottom - top };
+}
+
+function resizeFloatingPanel(edge, bounds, dx, dy) {
+  const limits = { left: 8, top: 8, right: innerWidth - 8, bottom: innerHeight - 8 };
+  const { left, top, width, height } = resizedBounds(edge, bounds, dx, dy, limits, Math.min(292, innerWidth - 16), Math.min(240, innerHeight - 16));
   const scroll = feed.scrollTop;
-  panel.style.setProperty("--float-width", `${right - left}px`);
-  panel.style.setProperty("--float-height", `${bottom - top}px`);
+  panel.style.setProperty("--float-width", `${width}px`);
+  panel.style.setProperty("--float-height", `${height}px`);
   placeCaptions(left, top);
   feed.scrollTop = live ? feed.scrollHeight : scroll;
 }
 
-for (const handle of $$("[data-resize]", panel)) {
-  handleDrag(handle, (event) => {
-    const bounds = panel.getBoundingClientRect();
-    return (next) => resizeFloatingPanel(handle.dataset.resize, bounds, next.clientX - event.clientX, next.clientY - event.clientY);
+function resizeFloatingInterpreter(edge, bounds, dx, dy) {
+  const stageBounds = stage.getBoundingClientRect();
+  const limits = { left: stageBounds.left + 6, top: stageBounds.top + 6, right: stageBounds.right - 6, bottom: stageBounds.top + stageFooter.offsetTop - 6 };
+  const { left, top, width, height } = resizedBounds(edge, bounds, dx, dy, limits, Math.min(152, stageBounds.width - 12), 104);
+  interpreter.style.setProperty("--interpreter-width", `${width}px`);
+  interpreter.style.setProperty("--interpreter-height", `${height}px`);
+  placeInterpreter(left - stageBounds.left, top - stageBounds.top);
+}
+
+function bindWindowResize(windowElement, resize) {
+  for (const handle of $$("[data-resize]", windowElement)) {
+    handleDrag(handle, (event) => {
+      const bounds = windowElement.getBoundingClientRect();
+      return (next) => resize(handle.dataset.resize, bounds, next.clientX - event.clientX, next.clientY - event.clientY);
+    });
+  }
+  $("[data-resize=se]", windowElement).addEventListener("keydown", (event) => {
+    const delta = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    resize("se", windowElement.getBoundingClientRect(), ...delta);
   });
 }
 
-$("[data-resize=se]", panel).addEventListener("keydown", (event) => {
-  const delta = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[event.key];
-  if (!delta) return;
-  event.preventDefault();
-  resizeFloatingPanel("se", panel.getBoundingClientRect(), ...delta);
-});
+bindWindowResize(panel, resizeFloatingPanel);
+bindWindowResize(interpreter, resizeFloatingInterpreter);
+new ResizeObserver(fitInterpreter).observe(stage);
 
 window.addEventListener("resize", () => {
   closeReactions();
-  if (!interpreter.hidden && interpreter.style.left) placeInterpreter(interpreter.offsetLeft, interpreter.offsetTop);
+  fitInterpreter();
   if (meeting.classList.contains("floating") && !panel.hidden && panel.style.getPropertyValue("--float-left")) {
     const { left, top } = panel.getBoundingClientRect();
     placeCaptions(left, top);
@@ -819,4 +920,5 @@ document.addEventListener("keydown", (event) => {
 });
 
 paintIcons(document);
+applyCaptionPalette(captionColors[0][1], captionColors[0][2], $("button", swatches));
 reset();
