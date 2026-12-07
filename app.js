@@ -14,9 +14,9 @@ const icons = {
   check: '<path d="m5 12 5 5 9-10"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h1m-1 6h1m-1 6h1"/>',
   reply: '<path d="M20 11a7 7 0 0 1-7 7H5l2-3a7 7 0 1 1 13-4Z"/>',
+  star: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
   send: '<path fill="currentColor" stroke="none" d="M21.5 3.7c.5-.2 1 .3.8.8l-6.7 16.8c-.2.6-1 .6-1.3 0L11 13l-8.3-3.3c-.6-.2-.6-1 0-1.3l18.8-4.7ZM12 12l-1 1 2 .8 5.2-6.7L12 12Z"/>',
-  edit: '<path d="m5 15 11-11 4 4L9 19l-5 1 1-5zm9-9 4 4"/>',
-  source: '<path d="M12 6H5v13h13v-7M14 5h5v5m0-5-8 8"/>'
+  edit: '<path d="m5 15 11-11 4 4L9 19l-5 1 1-5zm9-9 4 4"/>'
 };
 
 const get = (id) => document.getElementById(id);
@@ -44,26 +44,26 @@ function paintIcons(root) {
 }
 
 const moments = [
-  { id: "welcome", author: "Taylor", time: "10:21", text: "We have a critique on Friday. Can we leave today with a direction for the campus refill shop and a clear list of what to make?" },
-  { id: "status", author: "Mei", time: "10:21", text: "The interviews are in the shared deck. Four students said they would try refilling if it was obvious how the process worked." },
-  { id: "audience", author: "Sam", time: "10:21", text: "A few also assumed it would cost more. We should make the price easy to find on the first poster." },
-  { id: "scope", author: "Taylor", time: "10:22", text: "The brief asks for a wordmark and two applications. I’m thinking a shop sign and a bottle label." },
-  { id: "outline", author: "Sam", time: "10:22", text: "I have two wordmarks. One is a heavier sans-serif. The other has a little refill loop inside the O." },
-  { id: "palette", author: "Mei", time: "10:22", text: "I tested forest green and cream on the label. The green holds up well, but the thin line disappears at actual size." },
-  { id: "interpreted", author: "Alex", time: "10:23", text: "The smaller label needs a heavier wordmark. I can print the two versions at actual size for the critique.", editable: true, voicedBy: "Jordan" },
-  { id: "print", author: "Sam", time: "10:23", text: "Good call. I’ll put a one-color version next to both so we can see what survives without the green." },
-  { id: "prompt", author: "Taylor", time: "10:24", text: "Which direction should we develop for Friday, and what would make the critique useful?" },
+  { id: "welcome", summary: "Choose a direction and agree on deliverables for Friday’s critique.", author: "Taylor", time: "10:21", text: "We have a critique on Friday. Can we leave today with a direction for the campus refill shop and a clear list of what to make?" },
+  { id: "status", summary: "Interviewees want the refill process to be easy to understand.", author: "Mei", time: "10:21", text: "The interviews are in the shared deck. Four students said they would try refilling if it was obvious how the process worked." },
+  { id: "audience", summary: "Make the price easy to find on the poster.", author: "Sam", time: "10:21", text: "A few also assumed it would cost more. We should make the price easy to find on the first poster." },
+  { id: "scope", summary: "Design a wordmark, a shop sign, and a bottle label.", author: "Taylor", time: "10:22", text: "The brief asks for a wordmark and two applications. I’m thinking a shop sign and a bottle label." },
+  { id: "outline", summary: "Compare two wordmarks: a heavier sans-serif and an O with a refill loop.", author: "Sam", time: "10:22", text: "I have two wordmarks. One is a heavier sans-serif. The other has a little refill loop inside the O." },
+  { id: "palette", summary: "Forest green works on the label, but the thin line disappears at actual size.", author: "Mei", time: "10:22", text: "I tested forest green and cream on the label. The green holds up well, but the thin line disappears at actual size." },
+  { id: "interpreted", summary: "Try a heavier wordmark and print both versions at actual size.", author: "Alex", time: "10:23", text: "The smaller label needs a heavier wordmark. I can print the two versions at actual size for the critique.", editable: true, voicedBy: "Jordan" },
+  { id: "print", summary: "Compare both wordmarks with a one-color print.", author: "Sam", time: "10:23", text: "Good call. I’ll put a one-color version next to both so we can see what survives without the green." },
+  { id: "prompt", summary: "Choose which direction to develop for Friday and how to test it.", author: "Taylor", time: "10:24", text: "Which direction should we develop for Friday, and what would make the critique useful?" },
   { parent: "prompt", reply: { id: "alex-reply", author: "Alex", time: "10:24", text: "Let’s develop the heavier wordmark. We could show it on the shop sign and bottle label side by side." } },
   { parent: "prompt", reply: { id: "mei-reply", author: "Mei", time: "10:24", text: "Agreed. On the bottle, I’d use the refill loop as a small supporting symbol so the name stays easy to read." } },
-  { id: "decision-source", author: "Taylor", time: "10:25", text: "Let’s bring the heavier wordmark to critique. Keep the refill loop as a separate symbol on the bottle label." },
-  { id: "hierarchy", author: "Mei", time: "10:25", text: "For the shop sign, I’ll start with the name, then a short line explaining how refills work." },
-  { id: "price", author: "Sam", time: "10:26", text: "Can we include the price per ounce on that version? I’d like to see if people can spot it from a few steps away." },
-  { id: "critique", author: "Taylor", time: "10:26", text: "Yes. Let’s ask people what the shop does before we explain the brief. That should tell us whether the sign is working." },
-  { id: "workflow", author: "Mei", time: "10:27", text: "I’ll have two sign layouts ready Thursday morning. I’ll use the same wording on both so we’re comparing the hierarchy." },
-  { id: "files", author: "Alex", time: "10:27", text: "Please put the print exports in the review folder by Thursday afternoon. I can bring them to class.", editable: true, voicedBy: "Jordan" },
-  { id: "sam-task", author: "Sam", time: "10:28", text: "I’ll finish the wordmark and export the sign and bottle-label mockups by Thursday at five." },
-  { id: "deck", author: "Taylor", time: "10:28", text: "I’ll add the interview quotes and our two test questions to the deck. We can use those to introduce the critique." },
-  { id: "wrap", author: "Mei", time: "10:29", text: "Sounds good. I’ll check the green and cream against the one-color print before I post the signs." }
+  { id: "decision-source", summary: "Use the heavier wordmark and a separate refill-loop symbol.", author: "Taylor", time: "10:25", text: "Let’s bring the heavier wordmark to critique. Keep the refill loop as a separate symbol on the bottle label." },
+  { id: "hierarchy", summary: "Put the shop name first and a short refill explanation below it.", author: "Mei", time: "10:25", text: "For the shop sign, I’ll start with the name, then a short line explaining how refills work." },
+  { id: "price", summary: "Check whether the price per ounce is legible from several steps away.", author: "Sam", time: "10:26", text: "Can we include the price per ounce on that version? I’d like to see if people can spot it from a few steps away." },
+  { id: "critique", summary: "Ask classmates what the shop does before presenting the brief.", author: "Taylor", time: "10:26", text: "Yes. Let’s ask people what the shop does before we explain the brief. That should tell us whether the sign is working." },
+  { id: "workflow", summary: "Mei will prepare two comparable sign layouts by Thursday morning.", author: "Mei", time: "10:27", text: "I’ll have two sign layouts ready Thursday morning. I’ll use the same wording on both so we’re comparing the hierarchy." },
+  { id: "files", summary: "Upload print exports by Thursday afternoon so Alex can bring them to class.", author: "Alex", time: "10:27", text: "Please put the print exports in the review folder by Thursday afternoon. I can bring them to class.", editable: true, voicedBy: "Jordan" },
+  { id: "sam-task", summary: "Sam will export the sign and bottle-label mockups by Thursday at 5 pm.", author: "Sam", time: "10:28", text: "I’ll finish the wordmark and export the sign and bottle-label mockups by Thursday at five." },
+  { id: "deck", summary: "Taylor will add interview quotes and two test questions to the deck.", author: "Taylor", time: "10:28", text: "I’ll add the interview quotes and our two test questions to the deck. We can use those to introduce the critique." },
+  { id: "wrap", summary: "Mei will compare the color and one-color prints before sharing the signs.", author: "Mei", time: "10:29", text: "Sounds good. I’ll check the green and cream against the one-color print before I post the signs." }
 ];
 
 let entries, step, current, composer, draft, counter, live, unread;
@@ -91,6 +91,7 @@ function entryMarkup(item, review = false) {
       <p class="entry-text">${escapeHtml(reply.text)}</p>
     </div>`).join("")}</div>` : "";
   const actions = review ? "" : `<div class="entry-actions">
+    <button type="button" class="entry-action" data-entry="${item.id}" data-action="bookmark" aria-label="Bookmark caption" aria-pressed="${Boolean(item.bookmarked)}" title="${item.bookmarked ? "Remove bookmark" : "Bookmark caption"}"><span data-icon="star"></span></button>
     <button type="button" class="entry-action" data-entry="${item.id}" data-action="reply" aria-expanded="${replying}"><span data-icon="reply"></span>${item.replies.length ? `Replies (${item.replies.length})` : "Reply"}</button>
     <button type="button" class="entry-action" data-entry="${item.id}" data-action="react" aria-label="React to caption" aria-controls="reaction-picker" aria-expanded="false"><span data-icon="smile"></span>React</button>
     ${item.editable && item.author === "Alex" ? `<button type="button" class="entry-action" data-entry="${item.id}" data-action="edit" aria-expanded="${editing}"><span data-icon="edit"></span>Edit caption</button>` : ""}
@@ -213,15 +214,15 @@ function queuePlayback() {
   clearTimeout(playbackTimer);
   if (streamingCaption) {
     const lastWord = streamingCaption.words[streamingCaption.shown - 1].trimEnd();
-    const pause = /[.!?]$/.test(lastWord) ? 210 : /[,;:]$/.test(lastWord) ? 100 : 0;
+    const pause = /[.!?]$/.test(lastWord) ? 330 : /[,;:]$/.test(lastWord) ? 170 : 0;
     playbackTimer = setTimeout(() => {
       streamingCaption.shown += 1;
       if (streamingCaption.shown === streamingCaption.words.length) finishStreamingCaption();
       else updateStreamingCaption(visibleCaptionText());
       queuePlayback();
-    }, 155 + pause);
+    }, 290 + pause);
   } else if (playing && step < moments.length) {
-    playbackTimer = setTimeout(advanceMeeting, 650);
+    playbackTimer = setTimeout(advanceMeeting, 800);
   } else {
     playing = false;
   }
@@ -272,6 +273,13 @@ feed.addEventListener("click", (event) => {
   if (!button) return;
   const { action, entry: id } = button.dataset;
   const item = entries.find((entry) => entry.id === id);
+  if (action === "bookmark") {
+    item.bookmarked = !item.bookmarked;
+    button.setAttribute("aria-pressed", String(item.bookmarked));
+    button.title = item.bookmarked ? "Remove bookmark" : "Bookmark caption";
+    announce(item.bookmarked ? "Caption bookmarked for the meeting summary." : "Bookmark removed.");
+    return;
+  }
   if (action === "react") {
     openReactions(button, item);
     return;
@@ -447,7 +455,7 @@ function captionAgeColors(text, background) {
 function applyCaptionPalette(text, background, selected = null) {
   const [recent, older, oldest] = captionAgeColors(text, background);
   const tint = mixColors(background, text, 0.05);
-  const highlight = contrastRatio(text, tint) >= minimumCaptionContrast ? tint : background;
+  const highlight = background === "#ffffff" && contrastRatio(text, tint) >= minimumCaptionContrast ? tint : background;
   const accent = ["#8abaff", "#1456a1", text].find((color) =>
     contrastRatio(color, background) >= minimumCaptionContrast && contrastRatio(color, highlight) >= minimumCaptionContrast
   );
@@ -534,27 +542,31 @@ function closeSources(control, returnFocus = false) {
 
 function showSources(control) {
   $$(".source-control", get("summary")).forEach((other) => {
-    if (other !== control && !other.contains(document.activeElement)) closeSources(other);
+    if (other !== control) closeSources(other, $(".source-box", other).contains(document.activeElement));
   });
-  $(".source-box", control).hidden = false;
+  const box = $(".source-box", control);
+  box.hidden = false;
+  box.style.removeProperty("--source-shift");
+  const bounds = box.getBoundingClientRect();
+  box.style.setProperty("--source-shift", `${Math.max(0, 8 - bounds.left)}px`);
   $(".source-button", control).setAttribute("aria-expanded", "true");
 }
 
-function renderOutcome(outcome) {
-  const sources = outcome.sources.map(sourceEntry).filter(Boolean);
-  const container = get(outcome.id);
-  container.innerHTML = `<article class="outcome">
-    <h4>${outcome.text}</h4><p>${outcome.details}</p>
-    <div class="source-control" data-pinned="false">
-      <button class="button source-button" type="button" aria-expanded="false" aria-controls="${outcome.id}-sources"><span data-icon="source"></span> Contributions (${sources.length})</button>
-      <div id="${outcome.id}-sources" class="source-box" aria-label="Contributions for ${outcome.text}" hidden>
-        ${sources.map((source) => `<button type="button" class="source-item" data-source="${source.id}"><strong>${source.author}</strong> · ${source.time}<span>${escapeHtml(source.text)}</span></button>`).join("")}
-      </div>
+function summaryCard(id, title, details, sources) {
+  return `<article class="outcome">
+    <div class="outcome-copy"><h4>${escapeHtml(title)}</h4>${details ? `<p>${escapeHtml(details)}</p>` : ""}</div>
+    <div class="outcome-sources" aria-label="Sources">
+      ${sources.map((source) => `<div class="source-control" data-pinned="false">
+        <button class="source-button" type="button" aria-label="View original contribution by ${source.author}" aria-expanded="false" aria-controls="${id}-${source.id}-source"><img src="portraits/${source.author.toLowerCase()}.jpg" alt=""></button>
+        <div id="${id}-${source.id}-source" class="source-box" hidden>
+          <button type="button" class="source-item" data-source="${source.id}"><strong>${source.author}</strong> · ${source.time}<span>${escapeHtml(source.text)}</span><span class="source-jump">Jump to transcript</span></button>
+        </div>
+      </div>`).join("")}
     </div>
   </article>`;
-  paintIcons(container);
+}
 
-  const control = $(".source-control", container);
+function bindSourcePreview(control) {
   const trigger = $(".source-button", control);
   control.addEventListener("pointerenter", (event) => {
     if (event.pointerType === "mouse") showSources(control);
@@ -572,6 +584,24 @@ function renderOutcome(outcome) {
       showSources(control);
     }
   });
+}
+
+function bookmarkTitle(text) {
+  const [sentence] = text.trim().split(/(?<=[.!?])\s+/);
+  if (sentence.length <= 112) return sentence;
+  return `${sentence.slice(0, 112).replace(/\s+\S*$/, "")}…`;
+}
+
+function renderSummary() {
+  for (const outcome of outcomes) {
+    get(outcome.id).innerHTML = summaryCard(outcome.id, outcome.text, outcome.details, outcome.sources.map(sourceEntry).filter(Boolean));
+  }
+  const bookmarks = entries.filter((entry) => entry.bookmarked);
+  get("bookmarked-section").hidden = bookmarks.length === 0;
+  get("bookmarked-moments").innerHTML = bookmarks.map((entry) =>
+    summaryCard(`bookmark-${entry.id}`, entry.edited ? bookmarkTitle(entry.text) : entry.summary, `${entry.author} · ${entry.time}`, [entry])
+  ).join("");
+  $$(".source-control", get("summary")).forEach(bindSourcePreview);
 }
 
 get("summary").addEventListener("click", (event) => {
@@ -610,7 +640,7 @@ get("end").addEventListener("click", () => {
   $(".demo-controls").hidden = true;
   reviewFeed.innerHTML = entries.map((item) => entryMarkup(item, true)).join("");
   paintIcons(reviewFeed);
-  outcomes.forEach(renderOutcome);
+  renderSummary();
   get("restart").focus();
   window.scrollTo(0, 0);
 });
