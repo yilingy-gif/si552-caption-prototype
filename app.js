@@ -456,15 +456,23 @@ function applyCaptionPalette(text, background, selected = null) {
   const [recent, older, oldest] = captionAgeColors(text, background);
   const tint = mixColors(background, text, 0.05);
   const highlight = background === "#ffffff" && contrastRatio(text, tint) >= minimumCaptionContrast ? tint : background;
+  const lightSurface = colorLuminance(background) > colorLuminance(text);
+  const actionFill = [mixColors(background, text, 0.14), mixColors(background, lightSurface ? "#ffffff" : "#000000", 0.18), background]
+    .find((color) => contrastRatio(text, color) >= minimumCaptionContrast);
   const accent = ["#8abaff", "#1456a1", text].find((color) =>
     contrastRatio(color, background) >= minimumCaptionContrast && contrastRatio(color, highlight) >= minimumCaptionContrast
   );
   const properties = {
     "--caption-color": text, "--caption-background": background, "--caption-highlight": highlight,
-    "--caption-accent": accent, "--caption-age-2": recent, "--caption-age-3": older, "--caption-age-4": oldest
+    "--caption-accent": accent, "--caption-age-2": recent, "--caption-age-3": older, "--caption-age-4": oldest,
+    "--caption-action-fill": actionFill
   };
   for (const [name, value] of Object.entries(properties)) panel.style.setProperty(name, value);
-  panel.classList.toggle("light-caption-surface", colorLuminance(background) > colorLuminance(text));
+  const menu = get("reaction-picker");
+  for (const name of ["--caption-color", "--caption-background", "--caption-action-fill"]) {
+    menu.style.setProperty(name, properties[name]);
+  }
+  panel.classList.toggle("light-caption-surface", lightSurface);
   $$("button", swatches).forEach((option) => option.setAttribute("aria-pressed", String(option === selected)));
 }
 
@@ -721,6 +729,7 @@ function openReactions(anchor, item = null) {
   setInterpretationMenu(false);
   reactionAnchor = anchor;
   reactionEntry = item;
+  picker.classList.toggle("caption-reaction-picker", Boolean(item));
   picker.hidden = false;
   anchor.setAttribute("aria-expanded", "true");
   renderReactions();

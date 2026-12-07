@@ -241,10 +241,14 @@ textarea::placeholder { color: #5c6a7b; }
 .emoji-options button, .raise-hand { border: 0; border-radius: 7px; color: inherit; background: transparent; min-width: 34px; min-height: 37px; }
 .emoji-options button { font-size: 22px; padding: 0 3px; }
 .emoji-options button:hover, .emoji-options button[aria-pressed="true"], .raise-hand:hover { background: #435064; }
+.caption-reaction-picker { background: var(--caption-background); color: var(--caption-color); border-color: var(--caption-color); }
+.caption-reaction-picker .emoji-options button:is(:hover, [aria-pressed="true"]) { background: var(--caption-action-fill); }
+.caption-reaction-picker .emoji-options button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--caption-color); }
+.caption-reaction-picker .emoji-options button:focus-visible { outline-color: var(--caption-color); }
 .raise-hand { width: 100%; font-weight: 650; margin-top: 6px; background: #343e4c; }
 .reaction-counts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .reaction-counts:empty { display: none; }
-.reaction-count { border: 1px solid #3d4652; background: #2d343e; border-radius: 10px; padding: 1px 6px; color: #a5ccff; font-size: 11px; }
+.reaction-count { border: 1px solid var(--caption-age-3); background: var(--caption-action-fill); border-radius: 10px; padding: 1px 6px; color: var(--caption-color); font-size: 11px; }
 
 @media (max-width: 790px) {
   .control { min-width: 44px; padding-inline: 4px; }
@@ -308,7 +312,7 @@ textarea::placeholder { color: #5c6a7b; }
 .caption-panel [data-action="react"] [data-icon] { width: 14px; height: 14px; background: currentColor; mask: url("icons/emoji_emotions.svg") center / contain no-repeat; }
 .caption-panel [data-action="react"] .material-icon { display: none; }
 .caption-panel [data-action="bookmark"][aria-pressed="true"] svg { fill: currentColor; }
-.caption-panel .entry-action:hover, .caption-panel .entry-action[aria-expanded="true"] { background: var(--caption-highlight); border-color: var(--caption-accent); }
+.caption-panel .entry-action:is(:hover, [aria-pressed="true"], [aria-expanded="true"]) { background: var(--caption-action-fill); border-color: var(--caption-color); }
 .caption-panel.light-caption-surface .entry-action .material-icon { filter: none; opacity: 1; }
 .caption-panel .feed :focus-visible { outline-color: var(--caption-accent); }
 .caption-panel .entry .tag { color: #dfdfdf; background: #454545; }
